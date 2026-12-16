@@ -1,0 +1,36 @@
+on:
+  push:
+    branches: main
+  pull_request:
+
+name: Check
+
+# No secrets here, because it also runs for pull requests of forks. The private
+# packages are suggested, and the tests don't need them.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # the package only has to work where the update runs
+    container: ghcr.io/nflverse/r-runner:latest
+    env:
+      _R_CHECK_FORCE_SUGGESTS_: false
+    steps:
+      # not the setup action, because it keeps the credentials
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # not part of the image
+      - name: Install tools
+        run: Rscript -e 'pak::pkg_install(c("rcmdcheck", "testthat", "withr"))'
+      - name: Check
+        run: Rscript -e 'rcmdcheck::rcmdcheck(args = "--no-manual", build_args = "--no-manual", error_on = "warning", check_dir = "../check")'
+      - name: Show the output of failed tests
+        if: ${{ failure() }}
+        run: find ../check -name 'testthat.Rout*' -exec cat {} +
+      # R CMD check skips snapshot tests
+      - name: Test
+        run: Rscript -e 'testthat::test_local(reporter = "check", stop_on_failure = TRUE)'

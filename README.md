@@ -1,9 +1,17 @@
 # ngs-data
 
-This repository stores code and workflows for updating nflverse Next Gen Stats scraped from <https://nextgenstats.nfl.com>. The data itself is now being automatically pushed to GitHub releases at https://github.com/nflverse/nflverse-data/releases, which reduces repository bloat.
+Updates the weekly passing, rushing and receiving stats of [Next Gen Stats](https://nextgenstats.nfl.com) in the release [`nextgen_stats`](https://github.com/nflverse/nflverse-data/releases/tag/nextgen_stats) of nflverse-data. Load them with `nflreadr::load_nextgen_stats()` in R or `nflreadpy.load_nextgen_stats()` in Python.
 
-We recommend using the nflreadr R package to access the latest data or nfl-data-py for Python. If you would like to read directly from URLs, linking to nflverse-data release URLs is now the best way to do so.
+## The data
 
-Data here will eventually be archived away from this repository (by August 2022) and we encourage everyone to shift to nflverse-data URLs for all projects.
+- One file per type (`ngs_passing`, `ngs_rushing`, `ngs_receiving`) with all seasons since 2016.
+- Week `0` has the stats of the whole regular season. The postseason has the weeks of nflverse schedules, so the Super Bowl is week 22 since 2021 (21 before).
+- Next Gen Stats only lists players above a minimum of attempts, carries or targets. The minimum of the season stats grows during a season.
 
-nflreadr v1.2.0+ will correctly reference files for these changes.
+## The update
+
+The workflow `update_ngs.yaml` runs every night, started by the crontab of an nflverse server ([schedule](https://status.nflverse.com/#schedule)). It fetches every week with a finished game of the current season with [nflapi](https://github.com/nflverse/nflapi) (private) and replaces these weeks in the published files. Its inputs rebuild other seasons.
+
+- A failed request stops the update before anything is published.
+- A week never loses rows. Next Gen Stats returns fewer players for many past weeks than it did when they were published, so such a week keeps the published rows, and the run shows a warning. Only the season stats are always replaced.
+- Files are only uploaded if they changed.

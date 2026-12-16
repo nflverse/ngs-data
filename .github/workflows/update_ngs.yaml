@@ -17,12 +17,20 @@ on:
 
 name: Update NGS Data
 
+# Runs that overlap would write the same files
+concurrency:
+  group: update-ngs
+  cancel-in-progress: false
+
+permissions: {}
+
 jobs:
-  ngs_setup:
+  update:
+    name: Update NGS data
     runs-on: ubuntu-latest
-    name: ngs_setup
-    outputs:
-      seasons: ${{ steps.seasons.outputs.seasons }}
+    timeout-minutes: 60
+    # R + all dependencies preinstalled, see https://github.com/nflverse/actions
+    container: ghcr.io/nflverse/r-runner:latest
     steps:
       - id: seasons
         uses: nflverse/actions/season-matrix@v1
@@ -31,54 +39,22 @@ jobs:
           season-rebuild: ${{ inputs.season_rebuild }}
           full-rebuild: ${{ inputs.full_rebuild }}
 
-  update_ngs_seasons:
-    needs: ngs_setup
-    name: Update ${{ matrix.season }} ${{ matrix.type }}
-    runs-on: ubuntu-latest
-    # R + all dependencies preinstalled, see https://github.com/nflverse/actions
-    container: ghcr.io/nflverse/r-runner:latest
-    strategy:
-      fail-fast: false
-      matrix:
-        season: ${{ fromJson(needs.ngs_setup.outputs.seasons) }}
-        type: ["passing", "rushing", "receiving"]
-    env:
-      NFLVERSE_UPDATE_SEASON: ${{ matrix.season }}
-      NFLVERSE_UPDATE_TYPE: ${{ matrix.type }}
-    steps:
-      # Checkout + nflverse packages at their latest commit + DESCRIPTION deps
-      - uses: nflverse/actions/setup@v1
-        with:
-          packages: nflverse/nflverse-data nflverse/nflreadr
-
-      # write access to this repo's ngs-season release only. Minted after
-      # setup, which installs unpinned GitHub code.
-      - id: upload-token
+      # read-only, for installing the private package nflapi
+      - id: read-token
         uses: nflverse/actions/app-token@v1
         with:
           client-id: ${{ vars.NFLVERSE_APP_CLIENT_ID }}
           private-key: ${{ secrets.NFLVERSE_APP_PRIVATE_KEY }}
-          contents: write
+          repositories: nflapi
 
-      - name: Release ${{ matrix.type }}
-        run: Rscript -e 'source("exec/update_ngs.R")'
-        env:
-          # used by the gh cli for release uploads
-          GH_TOKEN: ${{ steps.upload-token.outputs.token }}
-
-  combine_stats:
-    needs: [ngs_setup, update_ngs_seasons]
-    name: Combine NGS Season Data
-    runs-on: ubuntu-latest
-    # R + all dependencies preinstalled, see https://github.com/nflverse/actions
-    container: ghcr.io/nflverse/r-runner:latest
-    steps:
       # Checkout + nflverse packages at their latest commit + DESCRIPTION deps
       - uses: nflverse/actions/setup@v1
         with:
-          packages: nflverse/nflverse-data nflverse/nflreadr
+          packages: nflverse/nflapi nflversedata=nflverse/nflverse-data nflverse/nflreadr
+          github-pat: ${{ steps.read-token.outputs.token }}
 
-      # write access to the nextgen_stats release of nflverse-data only
+      # write access to the nextgen_stats release of nflverse-data only. Minted
+      # after setup, which installs unpinned GitHub code.
       - id: upload-token
         uses: nflverse/actions/app-token@v1
         with:
@@ -87,8 +63,9 @@ jobs:
           repositories: nflverse-data
           contents: write
 
-      - name: Release Combined NGS Data
-        run: Rscript -e 'source("exec/combine_ngs.R")'
+      - name: Update ${{ steps.seasons.outputs.seasons }}
+        run: Rscript auto/update_ngs.R
         env:
-          # used by the gh cli for release uploads
+          NFLVERSE_UPDATE_SEASONS: ${{ steps.seasons.outputs.seasons }}
+          # used by the gh cli of nflversedata for the uploads
           GH_TOKEN: ${{ steps.upload-token.outputs.token }}

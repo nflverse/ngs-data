@@ -1,2 +1,11 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^\.github$
+^auto$
+^[.]?air[.]toml$
+^[.]?jarl[.]toml$
+^\.claude$
+^AGENTS\.md$
+^CLAUDE\.md$
+^README\.md$
+^LICENSE\.md$

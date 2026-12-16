@@ -1,26 +1,26 @@
 Package: ngsdata
-Title: NGS Scraping Functions for nflverse
-Version: 0.0.1
-Authors@R: c(
-    person(given = "Sebastian",
-             family = "Carl",
-             role = c("aut","cre"),
-             email = "mrcaseb@gmail.com")
-  )
-Description: A collection of NGS scraping functions for nflverse
-License: GPL (>= 3)
+Title: Update the Next Gen Stats Data of nflverse
+Version: 0.1.0
+Authors@R: 
+    person("Sebastian", "Carl", , "mrcaseb@gmail.com", role = c("aut", "cre"))
+Description: Fetches the weekly passing, rushing and receiving stats of Next
+    Gen Stats and updates the data of nflverse.
+License: MIT + file LICENSE
+Depends:
+    R (>= 4.5.0)
 Imports:
     dplyr,
-    purrr,
-    cli,
-    httr,
-    pkgload,
-    janitor,
-    rvest,
+    nflreadr,
     rlang,
-    glue,
-    nflreadr
+    stats
+Suggests:
+    nflapi (>= 0.12.11),
+    nflversedata,
+    testthat (>= 3.3.0),
+    withr
+Config/testthat/edition: 3
 Encoding: UTF-8
-LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.1.1
+URL: https://github.com/nflverse/ngs-data
+BugReports: https://github.com/nflverse/ngs-data/issues
+Config/roxygen2/version: 8.1.2

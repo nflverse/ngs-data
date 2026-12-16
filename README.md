@@ -10,7 +10,7 @@ Updates the weekly passing, rushing and receiving stats of [Next Gen Stats](http
 
 ## The update
 
-The workflow `update_ngs.yaml` runs every night, started by the crontab of an nflverse server ([schedule](https://status.nflverse.com/#schedule)). It fetches every week with a finished game of the current season with [nflapi](https://github.com/nflverse/nflapi) (private) and replaces these weeks in the published files. Its inputs rebuild other seasons.
+The workflow `update_ngs.yaml` runs every night, started by the crontab of an nflverse server ([schedule](https://status.nflverse.com/#schedule)). It fetches every week with a finished game of the current season with nflapi (private) and replaces these weeks in the published files. Its inputs rebuild other seasons.
 
 - A failed request stops the update before anything is published.
 - A week never loses rows. Next Gen Stats returns fewer players for many past weeks than it did when they were published, so such a week keeps all its published rows, including the old values of the players still listed, and the run shows a warning. Only the season stats of a season in progress may lose rows, because the minimum grows during a season.

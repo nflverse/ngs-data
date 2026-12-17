@@ -69,6 +69,6 @@ release_save <- function(stats, type) {
     file_name = paste0("ngs_", type),
     nflverse_type = paste("Next Gen Stats weekly", type, "data"),
     release_tag = "nextgen_stats",
-    file_types = c("rds", "parquet", "csv.gz")
+    file_types = c("rds", "csv", "parquet", "csv.gz")
   )
 }

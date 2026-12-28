@@ -5,8 +5,10 @@ Updates the weekly passing, rushing and receiving stats of [Next Gen Stats](http
 ## The data
 
 - One file per type (`ngs_passing`, `ngs_rushing`, `ngs_receiving`) with all seasons since 2016.
-- Week `0` has the stats of the whole regular season. The postseason has the weeks of nflverse schedules, so the Super Bowl is week 22 since 2021 (21 before).
-- Next Gen Stats only lists players above a minimum of attempts, carries or targets. The minimum of the season stats grows during a season.
+- Week `0` combines a player's regular-season stats across teams. Since `team_abbr` lists at most one team, grouping these rows by `team_abbr` can give incorrect team totals.
+- The postseason has the weeks of nflverse schedules, so the Super Bowl is week 22 since 2021 (21 before).
+- The passing file lists only quarterbacks, the rushing file only running backs and fullbacks, and the receiving file only wide receivers and tight ends.
+- Next Gen Stats only lists players who meet a minimum number of attempts, carries or targets. The minimum for season totals increases during the season.
 
 ## The update
 
